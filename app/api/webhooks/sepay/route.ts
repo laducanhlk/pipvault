@@ -1,30 +1,50 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isSupabaseConfigured, upsertUserPlanInDb } from "@/lib/supabase";
+import { BANK_DETAILS } from "@/lib/plans";
+import { checkRateLimit, readJsonBodySafe, safeSecretEqual } from "@/lib/security";
+import { upsertUserPlanInDb } from "@/lib/supabase";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Minimum valid VND transfer threshold to prevent 1,000 VND spoofing attacks
+const MIN_PRO_VND = 300_000;
+const MIN_PREMIUM_VND = 650_000;
 
 /**
  * SePay / Casso Vietnam Bank Transfer Webhook Endpoint.
- * Automatically upgrades the customer's plan in Supabase when Techcombank (8386200920)
- * receives a transfer matching memo: "PIPVAULT PRO <email>" or "PIPVAULT PREMIUM <email>".
+ * Hardened with: rate limiting, constant-time API key verification, body size cap,
+ * Techcombank account validation, minimum VND amount check, and strict email parsing.
  */
 export async function POST(req: NextRequest) {
+  const limited = checkRateLimit(req, "api:webhook:sepay", 20, 60_000);
+  if (limited) return limited;
+
   const secret = process.env.SEPAY_WEBHOOK_SECRET;
   if (!secret) {
-    return NextResponse.json(
-      { ok: false, error: "SEPAY_WEBHOOK_SECRET is not configured on this server." },
-      { status: 503 },
-    );
+    return NextResponse.json({ ok: false, error: "Service unavailable." }, { status: 503 });
   }
 
-  const authHeader = req.headers.get("authorization") || "";
-  if (authHeader !== `Apikey ${secret}` && authHeader !== `Bearer ${secret}`) {
+  const authHeader = (req.headers.get("authorization") || "").trim();
+  const providedKey = authHeader.replace(/^(Apikey|Bearer)\s+/i, "");
+  if (!providedKey || !safeSecretEqual(providedKey, secret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { content?: string; transferAmount?: number; accountNumber?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
+  const body = await readJsonBodySafe<{
+    content?: string;
+    transferAmount?: number;
+    accountNumber?: string;
+    transferType?: string;
+  }>(req, 4096);
+
+  if (!body) {
+    return NextResponse.json({ ok: false, error: "Invalid payload." }, { status: 400 });
+  }
+
+  // Only process incoming transfers to the configured Techcombank account
+  if (body.transferType && body.transferType.toLowerCase() !== "in") {
+    return NextResponse.json({ ok: true, ignored: true });
+  }
+  if (body.accountNumber && body.accountNumber.trim() !== BANK_DETAILS.accountNumber) {
+    return NextResponse.json({ ok: true, ignored: true });
   }
 
   const memo = (body.content || "").trim();
@@ -35,20 +55,22 @@ export async function POST(req: NextRequest) {
 
   const tier = match[1].toLowerCase() as "pro" | "premium";
   const customerEmail = match[2].toLowerCase();
-  const amountVnd = body.transferAmount ?? 0;
-  // Infer annual vs monthly from amount (annual > 2,000,000 VND)
-  const billingCycle = amountVnd >= 2000000 ? "annual" : "monthly";
+  if (!EMAIL_RE.test(customerEmail)) {
+    return NextResponse.json({ ok: true, matched: false });
+  }
 
-  const upgradedInDb = await upsertUserPlanInDb(customerEmail, tier, billingCycle);
+  const amountVnd = Number(body.transferAmount ?? 0);
+  const minRequired = tier === "premium" ? MIN_PREMIUM_VND : MIN_PRO_VND;
+  if (!Number.isFinite(amountVnd) || amountVnd < minRequired) {
+    return NextResponse.json({ ok: false, error: "Transfer amount below plan threshold." }, { status: 422 });
+  }
+
+  const billingCycle = amountVnd >= 2_500_000 ? "annual" : "monthly";
+  const upgraded = await upsertUserPlanInDb(customerEmail, tier, billingCycle);
 
   return NextResponse.json({
     ok: true,
     matched: true,
-    tier,
-    customerEmail,
-    billingCycle,
-    amountVnd,
-    supabaseConfigured: isSupabaseConfigured,
-    upgradedInDb,
+    upgraded,
   });
 }

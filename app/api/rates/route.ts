@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/security";
 
 type RatesPayload = {
   EURUSD: number;
@@ -24,7 +25,10 @@ const FALLBACK: RatesPayload = {
  * Fetches live USD base rates (EUR, GBP, JPY, VND) from open.er-api.com (no API key required),
  * cached for 5 minutes. Falls back gracefully if upstream is unreachable.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const limited = checkRateLimit(req, "api:rates", 30, 60_000);
+  if (limited) return limited;
+
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/USD", {
       next: { revalidate: 300 },
