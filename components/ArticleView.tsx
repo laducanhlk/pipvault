@@ -21,7 +21,7 @@ export default function ArticleView({ slug }: { slug: string }) {
   if (!article) return null;
 
   const { Body } = article;
-  const related = ARTICLES.filter((a) => a.slug !== article.slug);
+  const related = ARTICLES.filter((a) => a.slug !== article.slug).slice(0, 4);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -62,7 +62,7 @@ export default function ArticleView({ slug }: { slug: string }) {
         </div>
         <Link
           href={article.tool.href}
-          className="inline-flex shrink-0 items-center gap-2 rounded-[4px] bg-[var(--accent-gold)] px-4 py-2 text-xs font-semibold text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
+          className="luxury-btn-gold inline-flex shrink-0 items-center gap-2 rounded-[4px] bg-[var(--accent-gold)] px-4 py-2 text-xs font-semibold text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
         >
           <Calculator size={14} /> {isVi ? `Mở ${article.tool.labelVi}` : `Open ${article.tool.label}`}
         </Link>
@@ -82,15 +82,22 @@ export default function ArticleView({ slug }: { slug: string }) {
         <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           {isVi ? "Bài viết liên quan" : "Related guides"}
         </h2>
-        <ul className="mt-3 space-y-2">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {related.map((r) => (
-            <li key={r.slug}>
-              <Link href={`/guides/${r.slug}`} className="text-sm text-[var(--accent-gold)] hover:underline">
+            <Link
+              key={r.slug}
+              href={`/guides/${r.slug}`}
+              className="luxury-card luxury-card-hover group block rounded-md p-3.5"
+            >
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                {isVi ? r.categoryVi : r.category} · {r.readingMinutes} {isVi ? "phút" : "min"}
+              </span>
+              <div className="mt-1 text-sm font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-gold)]">
                 {isVi ? r.titleVi : r.title}
-              </Link>
-            </li>
+              </div>
+            </Link>
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );

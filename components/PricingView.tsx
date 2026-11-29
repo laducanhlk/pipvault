@@ -62,8 +62,8 @@ export default function PricingView() {
           return (
             <section
               key={plan.id}
-              className={`flex flex-col rounded-md border bg-[var(--bg-panel)] p-5 ${
-                plan.highlight ? "border-[var(--accent-gold)]" : "border-[var(--border-subtle)]"
+              className={`luxury-card luxury-card-hover flex flex-col rounded-md p-5 ${
+                plan.highlight ? "border-[var(--accent-gold)]" : ""
               }`}
             >
               <div className="flex items-center justify-between">
@@ -117,7 +117,7 @@ export default function PricingView() {
                 {isFree ? (
                   <Link
                     href="/"
-                    className="block w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 text-center text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                    className="luxury-pill block w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 text-center text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-gold)]"
                   >
                     {t("use_free")}
                   </Link>
@@ -131,8 +131,8 @@ export default function PricingView() {
                     onClick={() => setModalPlan(plan.id)}
                     className={`w-full cursor-pointer rounded-[4px] py-2 text-center text-xs font-semibold ${
                       plan.highlight
-                        ? "bg-[var(--accent-gold)] text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
-                        : "border border-[var(--accent-gold)] bg-[var(--bg-canvas)] text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)]"
+                        ? "luxury-btn-gold bg-[var(--accent-gold)] text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
+                        : "luxury-pill border border-[var(--accent-gold)] bg-[var(--bg-canvas)] text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)]"
                     }`}
                   >
                     {t("upgrade_to")} {plan.name}

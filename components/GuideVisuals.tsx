@@ -365,6 +365,106 @@ export function GuideCardArt({ slug }: { slug: string }) {
       </svg>
     );
   }
+  if (slug === "forex-trading-sessions-volatility") {
+    return (
+      <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#C9A648" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#0E9F6E" stopOpacity="0.06" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="90" fill="url(#g5)" />
+        <rect x="18" y="54" width="76" height="10" rx="2" fill="#747782" fillOpacity="0.55" />
+        <rect x="98" y="42" width="112" height="10" rx="2" fill="#C9A648" fillOpacity="0.8" />
+        <rect x="158" y="54" width="144" height="10" rx="2" fill="#0E9F6E" fillOpacity="0.85" />
+        <rect x="158" y="34" width="52" height="36" rx="2" fill="#C9A648" fillOpacity="0.16" stroke="#C9A648" strokeDasharray="3 2" />
+        <text x="18" y="24" fill="#C9A648" fontSize="10.5" fontWeight="700" fontFamily="monospace">
+          LONDON · NY OVERLAP PEAK
+        </text>
+      </svg>
+    );
+  }
+  if (slug === "forex-compounding-strategy") {
+    return (
+      <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="g6" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0%" stopColor="#0E9F6E" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#C9A648" stopOpacity="0.28" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="90" fill="url(#g6)" />
+        <path d="M18 74 C95 72, 165 62, 230 38 T302 14" fill="none" stroke="#C9A648" strokeWidth="2.4" />
+        <path d="M18 74 L302 52" fill="none" stroke="#747782" strokeWidth="1.2" strokeDasharray="4 4" />
+        <circle cx="302" cy="14" r="3.5" fill="#0E9F6E" />
+        <text x="18" y="24" fill="#C9A648" fontSize="10.5" fontWeight="700" fontFamily="monospace">
+          5%–8% / MO · EXPONENTIAL CURVE
+        </text>
+      </svg>
+    );
+  }
+  if (slug === "trading-journal-analytics-guide") {
+    return (
+      <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="g7" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0E9F6E" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#C9A648" stopOpacity="0.05" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="90" fill="url(#g7)" />
+        <rect x="24" y="48" width="24" height="24" rx="2" fill="#0E9F6E" fillOpacity="0.8" />
+        <rect x="56" y="58" width="24" height="14" rx="2" fill="#E04F5F" fillOpacity="0.75" />
+        <rect x="88" y="38" width="24" height="34" rx="2" fill="#0E9F6E" fillOpacity="0.85" />
+        <rect x="120" y="30" width="24" height="42" rx="2" fill="#C9A648" fillOpacity="0.9" />
+        <rect x="152" y="54" width="24" height="18" rx="2" fill="#E04F5F" fillOpacity="0.7" />
+        <rect x="184" y="22" width="24" height="50" rx="2" fill="#0E9F6E" fillOpacity="0.9" />
+        <text x="18" y="20" fill="#C9A648" fontSize="10.5" fontWeight="700" fontFamily="monospace">
+          R-MULTIPLE AUDIT · +2.4R EDGE
+        </text>
+      </svg>
+    );
+  }
+  if (slug === "spread-slippage-hidden-costs") {
+    return (
+      <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="g8" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#E04F5F" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#C9A648" stopOpacity="0.1" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="90" fill="url(#g8)" />
+        <line x1="18" y1="42" x2="302" y2="42" stroke="#0E9F6E" strokeWidth="1.8" />
+        <line x1="18" y1="58" x2="302" y2="58" stroke="#E04F5F" strokeWidth="1.8" />
+        <rect x="18" y="42" width="284" height="16" fill="#C9A648" fillOpacity="0.14" />
+        <text x="18" y="24" fill="#C9A648" fontSize="10.5" fontWeight="700" fontFamily="monospace">
+          BID / ASK SPREAD · NET R:R IMPACT
+        </text>
+      </svg>
+    );
+  }
+  if (slug === "trading-psychology-revenge-trading") {
+    return (
+      <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="g9" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#C9A648" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#E04F5F" stopOpacity="0.12" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="90" fill="url(#g9)" />
+        <polyline points="18,45 78,45 104,64 134,64 166,42 222,42 302,26" fill="none" stroke="#C9A648" strokeWidth="2.2" />
+        <line x1="18" y1="68" x2="302" y2="68" stroke="#E04F5F" strokeWidth="1.3" strokeDasharray="4 3" />
+        <circle cx="104" cy="64" r="3.5" fill="#E04F5F" />
+        <circle cx="302" cy="26" r="3.5" fill="#0E9F6E" />
+        <text x="18" y="22" fill="#C9A648" fontSize="10.5" fontWeight="700" fontFamily="monospace">
+          CIRCUIT BREAKER · TILT SHIELD
+        </text>
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 320 90" className="h-24 w-full" aria-hidden="true">
       <defs>

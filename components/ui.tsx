@@ -51,7 +51,7 @@ export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: st
 }
 
 const inputBase =
-  "w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-[var(--accent-gold)]";
+  "luxury-input w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none";
 
 export function NumberInput({
   id,
@@ -145,7 +145,7 @@ export function Stat({
         ? "text-[var(--accent-red)]"
         : "text-[var(--text-primary)]";
   return (
-    <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-3">
+    <div className="luxury-stat rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-3">
       <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">{label}</div>
       <div className={`font-num mt-1 text-lg font-semibold leading-tight ${color}`}>{value}</div>
       {hint && <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{hint}</div>}
@@ -172,7 +172,7 @@ export function PresetBar({ onSelect }: { onSelect: (p: Preset) => void }) {
           key={p.label}
           type="button"
           onClick={() => onSelect(p)}
-          className="cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs font-medium text-[var(--text-body)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+          className="luxury-pill cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs font-medium text-[var(--text-body)] hover:text-[var(--accent-gold)]"
         >
           {p.label}
         </button>

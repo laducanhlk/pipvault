@@ -84,6 +84,129 @@ body {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   background-image: linear-gradient(180deg, rgba(201, 166, 72, 0.035) 0%, transparent 32%);
+  transition: border-color 240ms ease, box-shadow 260ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-card:hover {
+  border-color: color-mix(in srgb, var(--accent-gold) 42%, var(--border-subtle));
+}
+
+/* Interactive card hover: subtle elevation + champagne gold ambient glow */
+.luxury-card-hover {
+  transition: border-color 240ms ease, box-shadow 280ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent-gold) 70%, transparent);
+  box-shadow: 0 14px 32px -14px rgba(201, 166, 72, 0.24), 0 4px 12px -4px rgba(0, 0, 0, 0.28);
+}
+
+html.light .luxury-card-hover:hover {
+  box-shadow: 0 14px 30px -14px rgba(158, 123, 35, 0.24), 0 4px 12px -4px rgba(18, 21, 27, 0.08);
+}
+
+/* Primary gold CTA button with diagonal light sheen on hover */
+.luxury-btn-gold {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 200ms ease, box-shadow 220ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.luxury-btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(201, 166, 72, 0.45);
+}
+
+.luxury-btn-gold:hover::after {
+  transform: translateX(130%);
+}
+
+.luxury-btn-gold:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Tactile pill / preset / icon button hover */
+.luxury-pill {
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+
+.luxury-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 4px 12px -4px rgba(201, 166, 72, 0.25);
+}
+
+.luxury-pill:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Navbar link animated champagne gold underline */
+.luxury-nav-link {
+  position: relative;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.luxury-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 1.5px;
+  background: var(--accent-gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 1px;
+}
+
+.luxury-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Stat tile hover highlight */
+.luxury-stat {
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-stat:hover {
+  border-color: color-mix(in srgb, var(--accent-gold) 55%, var(--border-subtle));
+  background-color: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+
+/* Input focus & hover ring */
+.luxury-input {
+  transition: border-color 180ms ease, box-shadow 200ms ease, background-color 180ms ease;
+}
+
+.luxury-input:hover:not(:focus) {
+  border-color: var(--border-strong);
+}
+
+.luxury-input:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(201, 166, 72, 0.14);
+}
+
+/* Table row hover sweep */
+.luxury-table-row {
+  transition: background-color 150ms ease;
+}
+
+.luxury-table-row:hover {
+  background-color: color-mix(in srgb, var(--accent-gold) 7%, var(--bg-panel));
 }
 
 /* Tasteful champagne gold shimmer & subtle sparkle animations */
@@ -133,6 +256,17 @@ body {
   .luxury-sparkle,
   .luxury-sparkle-delay {
     animation: none;
+  }
+  .luxury-card,
+  .luxury-card-hover,
+  .luxury-btn-gold,
+  .luxury-btn-gold::after,
+  .luxury-pill,
+  .luxury-nav-link,
+  .luxury-nav-link::after,
+  .luxury-stat {
+    transition: none;
+    transform: none;
   }
 }
 

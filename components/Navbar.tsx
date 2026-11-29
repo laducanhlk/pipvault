@@ -29,7 +29,7 @@ export default function Navbar() {
 
   const linkClass = (href: string) => {
     const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-    return `cursor-pointer rounded-[4px] px-2.5 py-1.5 text-[13px] font-medium ${
+    return `luxury-nav-link cursor-pointer rounded-[4px] px-2.5 py-1.5 text-[13px] font-medium ${
       active
         ? "border border-[var(--accent-gold)]/50 bg-[var(--bg-elevated)] text-[var(--accent-gold)]"
         : "border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
@@ -63,7 +63,7 @@ export default function Navbar() {
             onClick={toggleLang}
             aria-label={lang === "en" ? "Chuyển sang Tiếng Việt" : "Switch to English"}
             title={lang === "en" ? "Chuyển sang Tiếng Việt" : "Switch to English"}
-            className="font-num flex h-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+            className="luxury-pill font-num flex h-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-gold)]"
           >
             {lang === "en" ? "EN" : "VI"}
           </button>
@@ -74,7 +74,7 @@ export default function Navbar() {
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+            className="luxury-pill flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--accent-gold)]"
           >
             {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
           </button>

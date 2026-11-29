@@ -44,7 +44,7 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
         </thead>
         <tbody className="font-num divide-y divide-[var(--border-subtle)] bg-[var(--bg-canvas)]">
           {rows.map((r, i) => (
-            <tr key={i} className="hover:bg-[var(--bg-panel)]">
+            <tr key={i} className="luxury-table-row">
               {r.map((c, j) => (
                 <td
                   key={j}
