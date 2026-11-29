@@ -127,7 +127,29 @@ export const getVietQrUrl = (amountVnd: number, addInfo: string) =>
     addInfo,
   )}&accountName=${encodeURIComponent(BANK_DETAILS.accountHolder)}`;
 
-/** Hosted international checkout URLs (PayPal Subscriptions, Dodo Payments, or Paddle) via .env.local. */
+/** Dedicated PayPal checkout URL: uses explicit PayPal plan URL if set, otherwise builds PayPal.me/<user>/<amount>USD. */
+export const getPayPalCheckoutUrl = (planId: PlanTier, cycle: BillingCycle): string | null => {
+  if (planId === "pro") {
+    const direct =
+      (cycle === "annual" ? process.env.NEXT_PUBLIC_PAYPAL_PRO_ANNUAL_URL : null) ||
+      process.env.NEXT_PUBLIC_PAYPAL_PRO_URL;
+    if (direct) return direct;
+  }
+  if (planId === "premium") {
+    const direct =
+      (cycle === "annual" ? process.env.NEXT_PUBLIC_PAYPAL_PREMIUM_ANNUAL_URL : null) ||
+      process.env.NEXT_PUBLIC_PAYPAL_PREMIUM_URL;
+    if (direct) return direct;
+  }
+  const me = process.env.NEXT_PUBLIC_PAYPAL_ME_USERNAME?.trim().replace(/^@/, "");
+  if (me) {
+    const usd = getCheckoutAmountUSD(planId, cycle);
+    return `https://www.paypal.com/paypalme/${encodeURIComponent(me)}/${usd.toFixed(2)}USD`;
+  }
+  return null;
+};
+
+/** Hosted international checkout URLs (Dodo Payments, or Paddle) via .env.local. */
 export const getInternationalCheckoutUrl = (planId: PlanTier, cycle: BillingCycle): string | null => {
   if (planId === "pro") {
     return (
