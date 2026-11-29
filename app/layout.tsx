@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "PipVault", type: "website", locale: "en_US" },
 };
 
-const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-5949777351116649";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -41,9 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {ADSENSE_CLIENT && (
-          <Script
+          <script
             async
-            strategy="afterInteractive"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
             crossOrigin="anonymous"
           />

@@ -21,7 +21,7 @@ export default function AdSlot({ slot = "0000000000", className = "" }: { slot?:
   const { user } = useAuth();
   const { lang } = useLang();
   const vi = lang === "vi";
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-5949777351116649";
   const isPaid = user?.plan === "pro" || user?.plan === "premium";
 
   useEffect(() => {
