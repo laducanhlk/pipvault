@@ -1,13 +1,34 @@
 /**
  * Lightweight, zero-dependency Supabase PostgREST helper (server-side only).
- * Returns null / false gracefully if SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set,
- * so the app never crashes during local development or build.
+ *
+ * SQL Injection & PostgREST Filter Injection Defenses:
+ * 1. Zero raw SQL concatenation — all queries go through Supabase PostgREST parameterized queries.
+ * 2. Strict allow-list validation on every identifier (email, id, plan, billingCycle) at the DAL layer
+ *    to block PostgREST operator/filter injection (e.g., `,`, `(`, `)`, `*`, `--`, `;`, quotes).
+ * 3. Returns null / false gracefully if SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is unset.
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+const SAFE_EMAIL_RE = /^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,180}\.[a-z]{2,24}$/;
+const SAFE_ID_RE = /^[a-zA-Z0-9_-]{4,64}$/;
+const ALLOWED_PLANS = new Set(["standard", "pro", "premium"] as const);
+const ALLOWED_CYCLES = new Set(["monthly", "annual"] as const);
+
+function normalizeEmail(raw: string): string | null {
+  const clean = raw.trim().toLowerCase();
+  if (!SAFE_EMAIL_RE.test(clean)) return null;
+  return clean;
+}
+
+function normalizeId(raw: string): string | null {
+  const clean = raw.trim();
+  if (!SAFE_ID_RE.test(clean)) return null;
+  return clean;
+}
 
 async function sbFetch(path: string, init?: RequestInit) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
@@ -26,8 +47,15 @@ async function sbFetch(path: string, init?: RequestInit) {
 
 export async function getUserPlanFromDb(email: string): Promise<"standard" | "pro" | "premium"> {
   if (!isSupabaseConfigured) return "standard";
+  const safeEmail = normalizeEmail(email);
+  if (!safeEmail) return "standard";
   try {
-    const res = await sbFetch(`pipvault_users?email=eq.${encodeURIComponent(email.toLowerCase())}&select=plan`);
+    const params = new URLSearchParams({
+      email: `eq.${safeEmail}`,
+      select: "plan",
+      limit: "1",
+    });
+    const res = await sbFetch(`pipvault_users?${params.toString()}`);
     if (!res || !res.ok) return "standard";
     const rows = (await res.json()) as { plan?: string }[];
     const p = rows[0]?.plan;
@@ -41,15 +69,17 @@ export async function getUserPlanFromDb(email: string): Promise<"standard" | "pr
 export async function upsertUserPlanInDb(
   email: string,
   plan: "standard" | "pro" | "premium",
-  billingCycle = "monthly",
+  billingCycle: "monthly" | "annual" = "monthly",
 ): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
+  const safeEmail = normalizeEmail(email);
+  if (!safeEmail || !ALLOWED_PLANS.has(plan) || !ALLOWED_CYCLES.has(billingCycle)) return false;
   try {
     const res = await sbFetch("pipvault_users", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({
-        email: email.toLowerCase(),
+        email: safeEmail,
         plan,
         billing_cycle: billingCycle,
         updated_at: new Date().toISOString(),
@@ -63,10 +93,16 @@ export async function upsertUserPlanInDb(
 
 export async function getTradesFromDb<T>(email: string): Promise<T[] | null> {
   if (!isSupabaseConfigured) return null;
+  const safeEmail = normalizeEmail(email);
+  if (!safeEmail) return [];
   try {
-    const res = await sbFetch(
-      `pipvault_trades?user_email=eq.${encodeURIComponent(email.toLowerCase())}&select=data&order=created_at.desc`,
-    );
+    const params = new URLSearchParams({
+      user_email: `eq.${safeEmail}`,
+      select: "data",
+      order: "created_at.desc",
+      limit: "500",
+    });
+    const res = await sbFetch(`pipvault_trades?${params.toString()}`);
     if (!res || !res.ok) return null;
     const rows = (await res.json()) as { data: T }[];
     return rows.map((r) => r.data);
@@ -77,13 +113,16 @@ export async function getTradesFromDb<T>(email: string): Promise<T[] | null> {
 
 export async function upsertTradeInDb(email: string, id: string, data: unknown): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
+  const safeEmail = normalizeEmail(email);
+  const safeId = normalizeId(id);
+  if (!safeEmail || !safeId) return false;
   try {
     const res = await sbFetch("pipvault_trades", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify({
-        id,
-        user_email: email.toLowerCase(),
+        id: safeId,
+        user_email: safeEmail,
         data,
         created_at: new Date().toISOString(),
       }),
@@ -96,11 +135,15 @@ export async function upsertTradeInDb(email: string, id: string, data: unknown):
 
 export async function deleteTradeInDb(email: string, id: string): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
+  const safeEmail = normalizeEmail(email);
+  const safeId = normalizeId(id);
+  if (!safeEmail || !safeId) return false;
   try {
-    const res = await sbFetch(
-      `pipvault_trades?id=eq.${encodeURIComponent(id)}&user_email=eq.${encodeURIComponent(email.toLowerCase())}`,
-      { method: "DELETE" },
-    );
+    const params = new URLSearchParams({
+      id: `eq.${safeId}`,
+      user_email: `eq.${safeEmail}`,
+    });
+    const res = await sbFetch(`pipvault_trades?${params.toString()}`, { method: "DELETE" });
     return Boolean(res && res.ok);
   } catch {
     return false;
