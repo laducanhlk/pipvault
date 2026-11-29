@@ -45,10 +45,21 @@ async function sbFetch(path: string, init?: RequestInit) {
   return res;
 }
 
+function isAdminPremiumEmail(safeEmail: string): boolean {
+  const raw = process.env.ADMIN_PREMIUM_EMAILS || "";
+  if (!raw.trim()) return false;
+  return raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(safeEmail);
+}
+
 export async function getUserPlanFromDb(email: string): Promise<"standard" | "pro" | "premium"> {
-  if (!isSupabaseConfigured) return "standard";
   const safeEmail = normalizeEmail(email);
   if (!safeEmail) return "standard";
+  if (isAdminPremiumEmail(safeEmail)) return "premium";
+  if (!isSupabaseConfigured) return "standard";
   try {
     const params = new URLSearchParams({
       email: `eq.${safeEmail}`,

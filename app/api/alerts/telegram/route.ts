@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { assertSameOrigin, checkRateLimit, escapeHtml, readJsonBodySafe } from "@/lib/security";
+import { getUserPlanFromDb } from "@/lib/supabase";
 
 const VALID_CHAT_ID = /^-?\d{5,20}$/;
 
@@ -18,6 +19,15 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.email) {
     return NextResponse.json({ ok: false, error: "Please sign in to send Telegram alerts." }, { status: 401 });
+  }
+
+  // Server-side RBAC: Telegram Drawdown Risk Alerts are strictly a Premium feature
+  const plan = await getUserPlanFromDb(session.user.email);
+  if (plan !== "premium") {
+    return NextResponse.json(
+      { ok: false, error: "Telegram Risk Alerts require a PipVault Premium plan." },
+      { status: 403 },
+    );
   }
 
   const body = await readJsonBodySafe<{ chatId?: string; message?: string }>(req, 2048);

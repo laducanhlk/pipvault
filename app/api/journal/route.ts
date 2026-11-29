@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { assertSameOrigin, checkRateLimit, readJsonBodySafe } from "@/lib/security";
-import { deleteTradeInDb, getTradesFromDb, isSupabaseConfigured, upsertTradeInDb } from "@/lib/supabase";
-import type { JournalTrade, TradeOutcome, TradeSide } from "@/lib/journal";
+import { deleteTradeInDb, getTradesFromDb, getUserPlanFromDb, isSupabaseConfigured, upsertTradeInDb } from "@/lib/supabase";
+import { FREE_JOURNAL_LIMIT, type JournalTrade, type TradeOutcome, type TradeSide } from "@/lib/journal";
 
 const VALID_ID = /^[a-zA-Z0-9_-]{4,64}$/;
 const VALID_SIDES: TradeSide[] = ["long", "short"];
@@ -70,6 +70,20 @@ export async function POST(req: NextRequest) {
   if (!isSupabaseConfigured) {
     return NextResponse.json({ cloudSynced: false, ok: true });
   }
+
+  // Server-side RBAC: enforce Standard tier max cloud trade limit
+  const plan = await getUserPlanFromDb(email);
+  if (plan === "standard") {
+    const existing = (await getTradesFromDb<JournalTrade>(email)) ?? [];
+    const isUpdate = existing.some((t) => t.id === trade.id);
+    if (!isUpdate && existing.length >= FREE_JOURNAL_LIMIT) {
+      return NextResponse.json(
+        { ok: false, error: `Standard plan is limited to ${FREE_JOURNAL_LIMIT} journal trades. Upgrade to Pro for unlimited.` },
+        { status: 403 },
+      );
+    }
+  }
+
   const ok = await upsertTradeInDb(email, trade.id, trade);
   return NextResponse.json({ cloudSynced: true, ok });
 }

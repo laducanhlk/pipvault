@@ -438,27 +438,38 @@ export default function PropTrackerView() {
             <input
               id="tg-chat"
               type="text"
-              placeholder={vi ? "VD: 123456789 (lấy từ @userinfobot)" : "e.g., 123456789 (from @userinfobot)"}
+              disabled={!isPremium}
+              placeholder={vi ? "VD: 123456789 (nhắn /start cho bot để lấy)" : "e.g., 123456789 (send /start to bot)"}
               value={chatId}
               onChange={(e) => setChatId(e.target.value)}
-              className="font-num w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent-gold)]"
+              className="luxury-input font-num w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)] outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={sendTelegramTest}
-            disabled={sendingAlert}
-            className="w-full cursor-pointer rounded-[4px] border border-[var(--accent-gold)] bg-[var(--bg-canvas)] py-2 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)] disabled:opacity-50"
-          >
-            {sendingAlert
-              ? vi
-                ? "Đang gửi..."
-                : "Sending..."
-              : vi
-                ? "Gửi Cảnh Báo Thử Nghiệm"
-                : "Send Test Drawdown Alert"}
-          </button>
+          {isPremium ? (
+            <button
+              type="button"
+              onClick={sendTelegramTest}
+              disabled={sendingAlert}
+              className="luxury-pill w-full cursor-pointer rounded-[4px] border border-[var(--accent-gold)] bg-[var(--bg-canvas)] py-2 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)] disabled:opacity-50"
+            >
+              {sendingAlert
+                ? vi
+                  ? "Đang gửi..."
+                  : "Sending..."
+                : vi
+                  ? "Gửi Cảnh Báo Thử Nghiệm"
+                  : "Send Test Drawdown Alert"}
+            </button>
+          ) : (
+            <Link
+              href="/pricing"
+              className="luxury-btn-gold flex w-full items-center justify-center gap-1.5 rounded-[4px] bg-[var(--accent-gold)] py-2 text-xs font-semibold text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
+            >
+              <Lock size={12} />
+              {vi ? "Nâng Cấp Premium Để Bật Cảnh Báo Telegram" : "Upgrade to Premium to Unlock Telegram Alerts"}
+            </Link>
+          )}
 
           {alertStatus && (
             <div
