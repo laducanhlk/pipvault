@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
           <>
             <h2 className="!mt-0">1. Who We Are</h2>
       <p>
-        PipVault (&ldquo;PipVault&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) operates the website pipvault.io (the
+        PipVault (&ldquo;PipVault&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) operates the website pipvault.online (the
         &ldquo;Site&rdquo;), which provides free trading risk calculators and educational content. For the purposes of
         the EU and UK General Data Protection Regulation (GDPR), PipVault is the data controller for personal data
         processed through the Site. You can contact us at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.

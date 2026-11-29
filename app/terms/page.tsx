@@ -25,7 +25,7 @@ export default function TermsPage() {
           <>
             <h2 className="!mt-0">1. Acceptance of Terms</h2>
             <p>
-              These Terms of Service govern your access to and use of PipVault (pipvault.io), its calculators,
+              These Terms of Service govern your access to and use of PipVault (pipvault.online), its calculators,
               educational guides, and optional paid subscriptions (Standard, Pro, and Premium).
             </p>
             <h2>2. Educational Use &amp; No Financial Advice</h2>

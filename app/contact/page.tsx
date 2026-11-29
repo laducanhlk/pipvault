@@ -7,7 +7,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact PipVault – Support & Feedback",
   description:
-    "Contact the PipVault team with questions, calculation error reports, feature requests or privacy enquiries. Email support@pipvault.io.",
+    "Contact the PipVault team with questions, calculation error reports, feature requests or privacy enquiries. Email support@pipvault.online.",
   alternates: { canonical: "/contact" },
 };
 
