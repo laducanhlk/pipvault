@@ -85,7 +85,8 @@ export default function PropTrackerView() {
     localStorage.setItem(storageKey(user?.email), JSON.stringify(next));
   };
 
-  const active = accounts.find((a) => a.id === selectedId) ?? accounts[0];
+  const visibleAccounts = isPremium ? accounts : accounts.slice(0, FREE_PROP_LIMIT);
+  const active = visibleAccounts.find((a) => a.id === selectedId) ?? visibleAccounts[0];
 
   // Calculations for active prop account
   const targetProfit = (active.startingBalance * active.targetPct) / 100;
@@ -158,6 +159,7 @@ export default function PropTrackerView() {
   };
 
   const sendTelegramTest = async () => {
+    if (!isPremium) return;
     setAlertStatus(null);
     if (!chatId.trim()) {
       setAlertStatus({ ok: false, msg: "Enter your Telegram Chat ID first (get it from @userinfobot)." });
@@ -197,7 +199,7 @@ export default function PropTrackerView() {
       {/* Account Switcher Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          {accounts.map((a) => (
+          {visibleAccounts.map((a) => (
             <button
               key={a.id}
               type="button"

@@ -41,7 +41,7 @@ export default function TradeJournalView() {
   useEffect(() => {
     setMounted(true);
     setTrades(loadJournal(user?.email));
-    if (user?.email) {
+    if (user?.email && isPro) {
       fetch("/api/journal")
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { cloudSynced?: boolean; trades?: JournalTrade[] } | null) => {
@@ -52,7 +52,7 @@ export default function TradeJournalView() {
         })
         .catch(() => {});
     }
-  }, [user?.email]);
+  }, [user?.email, isPro]);
 
   const updateTrades = (next: JournalTrade[]) => {
     setTrades(next);
@@ -87,7 +87,7 @@ export default function TradeJournalView() {
       notes: notes.trim(),
     };
     updateTrades([entry, ...trades]);
-    if (user?.email) {
+    if (user?.email && isPro) {
       fetch("/api/journal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -98,17 +98,26 @@ export default function TradeJournalView() {
   };
 
   const setTradeOutcome = (id: string, nextOutcome: TradeOutcome) => {
+    let updatedItem: JournalTrade | null = null;
     const next = trades.map((t) => {
       if (t.id !== id) return t;
       const rMult = nextOutcome === "win" ? (t.rMultiple > 0 ? t.rMultiple : 2) : nextOutcome === "loss" ? -1 : 0;
-      return { ...t, outcome: nextOutcome, rMultiple: rMult, pnl: Number((t.riskAmount * rMult).toFixed(2)) };
+      updatedItem = { ...t, outcome: nextOutcome, rMultiple: rMult, pnl: Number((t.riskAmount * rMult).toFixed(2)) };
+      return updatedItem;
     });
     updateTrades(next);
+    if (user?.email && isPro && updatedItem) {
+      fetch("/api/journal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trade: updatedItem }),
+      }).catch(() => {});
+    }
   };
 
   const deleteTrade = (id: string) => {
     updateTrades(trades.filter((t) => t.id !== id));
-    if (user?.email) {
+    if (user?.email && isPro) {
       fetch(`/api/journal?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
     }
     setLimitError(false);
