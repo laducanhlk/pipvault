@@ -1,22 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="6" y1="3" x2="34" y2="37" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#171C26"/>
-      <stop offset="100%" stop-color="#07090C"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="6" y1="4" x2="34" y2="36" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F3DF9E"/>
-      <stop offset="50%" stop-color="#C9A648"/>
-      <stop offset="100%" stop-color="#8E6C1E"/>
-    </linearGradient>
-    <linearGradient id="bright" x1="12" y1="12" x2="29" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF0BD"/>
-      <stop offset="55%" stop-color="#DAB95C"/>
-      <stop offset="100%" stop-color="#B89132"/>
-    </linearGradient>
-  </defs>
-  <path d="M20 2.5L34.5 9.2V22.4C34.5 29.8 28.4 34.8 20 37.5C11.6 34.8 5.5 29.8 5.5 22.4V9.2L20 2.5Z" fill="url(#bg)" stroke="url(#gold)" stroke-width="2"/>
-  <path d="M12.6 27.2V12.8H18.9C21.6 12.8 23.4 14.3 23.4 16.7C23.4 19.1 21.6 20.6 18.9 20.6H15.4" stroke="url(#bright)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M17.8 19.4L21.9 27.3L27.7 15.2" stroke="url(#bright)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M27.7 10.2L29.5 12L27.7 13.8L25.9 12L27.7 10.2Z" fill="#F6E2A1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <title>PipVault</title>
+  <rect width="256" height="256" rx="48" fill="#07090C"/>
+  <path fill="#F5F2EB" d="M68 40H116V76H76V116H40V68L68 40Z"/>
+  <path fill="#F5F2EB" d="M140 40H188L216 68V116H180V76H140V40Z"/>
+  <path fill="#F5F2EB" d="M216 140V188L188 216H140V180H180V140H216Z"/>
+  <path fill="#F5F2EB" d="M116 216H68L40 188V140H76V180H116V216Z"/>
+  <path fill="#C9A648" d="M128 96L160 128L128 160L96 128L128 96Z"/>
 </svg>
