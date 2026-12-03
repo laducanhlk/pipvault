@@ -22,6 +22,7 @@ type AuthContextValue = {
   loginWithGoogle: (callbackUrl?: string) => Promise<void>;
   logout: () => Promise<void>;
   updateDisplayName: (name: string) => void;
+  refreshPlan: () => Promise<PlanTier>;
 };
 
 const AuthContext = createContext<AuthContextValue>({
@@ -31,6 +32,7 @@ const AuthContext = createContext<AuthContextValue>({
   loginWithGoogle: async () => {},
   logout: async () => {},
   updateDisplayName: () => {},
+  refreshPlan: async () => "standard",
 });
 
 const initialsOf = (name: string) =>
@@ -64,6 +66,24 @@ function AuthBridge({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const refreshPlan = useCallback(async (): Promise<PlanTier> => {
+    if (!sessionEmail) {
+      setDbPlan("standard");
+      return "standard";
+    }
+    try {
+      const r = await fetch("/api/user/plan", { cache: "no-store" });
+      const d = (r.ok ? await r.json() : { plan: "standard" }) as { plan?: PlanTier };
+      if (d.plan === "pro" || d.plan === "premium" || d.plan === "standard") {
+        setDbPlan(d.plan);
+        return d.plan;
+      }
+    } catch {
+      // ignore transient network errors
+    }
+    return "standard";
+  }, [sessionEmail]);
+
   useEffect(() => {
     if (!sessionEmail) {
       setCustomName(null);
@@ -79,15 +99,14 @@ function AuthBridge({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    fetch("/api/user/plan")
-      .then((r) => (r.ok ? r.json() : { plan: "standard" }))
-      .then((d: { plan?: PlanTier }) => {
-        if (d.plan === "pro" || d.plan === "premium" || d.plan === "standard") {
-          setDbPlan(d.plan);
-        }
-      })
-      .catch(() => {});
-  }, [sessionEmail]);
+    void refreshPlan();
+
+    const onFocus = () => {
+      void refreshPlan();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [sessionEmail, refreshPlan]);
 
   const updateDisplayName = useCallback((name: string) => {
     setCustomName(name.trim() || null);
@@ -124,6 +143,7 @@ function AuthBridge({ children }: { children: ReactNode }) {
         loginWithGoogle,
         logout,
         updateDisplayName,
+        refreshPlan,
       }}
     >
       {children}

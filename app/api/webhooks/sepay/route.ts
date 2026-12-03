@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
   }
 
   const memo = (body.content || "").trim();
-  const match = memo.match(/PIPVAULT\s+(PRO|PREMIUM)\s+(\S+)/i);
+  const match = memo.match(/PIPVAULT\s+(PRO|PREMIUM)\s+([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24})/i);
   if (!match) {
     return NextResponse.json({ ok: true, matched: false });
   }

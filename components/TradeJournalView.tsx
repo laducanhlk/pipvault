@@ -320,8 +320,17 @@ export default function TradeJournalView() {
                 </ResponsiveContainer>
               ) : (
                 <div className="flex h-full flex-col items-center justify-center rounded-[4px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center text-xs text-[var(--text-muted)]">
-                  Log at least 1 closed trade (or click <strong>Log Trade to Journal</strong> from the Position Size
-                  Calculator) to plot your real equity curve.
+                  {vi ? (
+                    <>
+                      Ghi ít nhất 1 lệnh đã đóng (hoặc bấm <strong>Lưu Lệnh Vào Nhật Ký</strong> từ Công Cụ Tính Lot
+                      Size) để vẽ đường Equity Curve thực tế.
+                    </>
+                  ) : (
+                    <>
+                      Log at least 1 closed trade (or click <strong>Log Trade to Journal</strong> from the Position Size
+                      Calculator) to plot your real equity curve.
+                    </>
+                  )}
                 </div>
               )
             ) : null}
@@ -333,7 +342,7 @@ export default function TradeJournalView() {
       <Card className="p-0 sm:p-0">
         <div className="flex items-center justify-between px-4 py-3 sm:px-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Trade History ({trades.length})
+            {vi ? `Lịch Sử Giao Dịch (${trades.length})` : `Trade History (${trades.length})`}
           </h2>
           {isPro ? (
             <button
@@ -342,14 +351,14 @@ export default function TradeJournalView() {
               disabled={trades.length === 0}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] disabled:opacity-40"
             >
-              <Download size={12} /> Export CSV
+              <Download size={12} /> {vi ? "Xuất CSV" : "Export CSV"}
             </button>
           ) : (
             <Link
               href="/pricing"
               className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
             >
-              <Lock size={11} /> Pro: CSV Export &amp; Unlimited
+              <Lock size={11} /> {vi ? "Pro: Xuất CSV & Không Giới Hạn" : "Pro: CSV Export & Unlimited"}
             </Link>
           )}
         </div>
@@ -358,25 +367,37 @@ export default function TradeJournalView() {
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
               <tr>
-                <th className="px-4 py-2.5 font-medium">Date</th>
-                <th className="px-4 py-2.5 font-medium">Instrument</th>
+                <th className="px-4 py-2.5 font-medium">{vi ? "Ngày" : "Date"}</th>
+                <th className="px-4 py-2.5 font-medium">{vi ? "Sản phẩm" : "Instrument"}</th>
                 <th className="px-4 py-2.5 font-medium">Lots</th>
-                <th className="px-4 py-2.5 font-medium">Risk</th>
-                <th className="px-4 py-2.5 font-medium">Outcome</th>
+                <th className="px-4 py-2.5 font-medium">{vi ? "Rủi ro" : "Risk"}</th>
+                <th className="px-4 py-2.5 font-medium">{vi ? "Kết quả" : "Outcome"}</th>
                 <th className="px-4 py-2.5 text-right font-medium">P&amp;L</th>
-                <th className="px-4 py-2.5 font-medium">Notes</th>
-                <th className="px-4 py-2.5 text-right font-medium">Action</th>
+                <th className="px-4 py-2.5 font-medium">{vi ? "Ghi chú" : "Notes"}</th>
+                <th className="px-4 py-2.5 text-right font-medium">{vi ? "Xóa" : "Action"}</th>
               </tr>
             </thead>
             <tbody className="font-num divide-y divide-[var(--border-subtle)] bg-[var(--bg-canvas)]">
               {trades.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center font-sans text-xs text-[var(--text-muted)]">
-                    No trades logged yet. Add a trade above or send one straight from the{" "}
-                    <Link href="/" className="text-[var(--accent-gold)] hover:underline">
-                      Position Size Calculator
-                    </Link>
-                    .
+                    {vi ? (
+                      <>
+                        Chưa có lệnh nào được ghi. Thêm lệnh ở trên hoặc chuyển thẳng từ{" "}
+                        <Link href="/" className="text-[var(--accent-gold)] hover:underline">
+                          Công Cụ Tính Lot Size
+                        </Link>
+                        .
+                      </>
+                    ) : (
+                      <>
+                        No trades logged yet. Add a trade above or send one straight from the{" "}
+                        <Link href="/" className="text-[var(--accent-gold)] hover:underline">
+                          Position Size Calculator
+                        </Link>
+                        .
+                      </>
+                    )}
                   </td>
                 </tr>
               ) : (

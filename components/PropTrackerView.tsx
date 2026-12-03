@@ -237,28 +237,28 @@ export default function PropTrackerView() {
         <Card>
           <form onSubmit={createAccount} className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <div className="sm:col-span-2">
-              <Label htmlFor="p-name">Challenge Name</Label>
+              <Label htmlFor="p-name">{vi ? "Tên Tài Khoản Quỹ" : "Challenge Name"}</Label>
               <input
                 id="p-name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-gold)]"
+                className="luxury-input w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-sm text-[var(--text-primary)] outline-none"
               />
             </div>
             <div>
-              <Label htmlFor="p-bal">Starting Balance</Label>
+              <Label htmlFor="p-bal">{vi ? "Vốn Ban Đầu" : "Starting Balance"}</Label>
               <NumberInput id="p-bal" value={newBal} onChange={setNewBal} prefix="$" />
             </div>
             <div>
-              <Label htmlFor="p-tgt">Target %</Label>
+              <Label htmlFor="p-tgt">{vi ? "Mục Tiêu %" : "Target %"}</Label>
               <NumberInput id="p-tgt" value={newTarget} onChange={setNewTarget} suffix="%" />
             </div>
             <div>
-              <Label htmlFor="p-daily">Daily DD %</Label>
+              <Label htmlFor="p-daily">{vi ? "Lỗ Ngày %" : "Daily DD %"}</Label>
               <NumberInput id="p-daily" value={newDaily} onChange={setNewDaily} suffix="%" />
             </div>
             <div>
-              <Label htmlFor="p-mode">DD Type</Label>
+              <Label htmlFor="p-mode">{vi ? "Loại DD" : "DD Type"}</Label>
               <Select id="p-mode" value={newMode} onChange={(v) => setNewMode(v as DrawdownMode)}>
                 <option value="static">Static ({newMaxDd}%)</option>
                 <option value="trailing">Trailing ({newMaxDd}%)</option>
@@ -267,16 +267,16 @@ export default function PropTrackerView() {
             <div className="sm:col-span-3 lg:col-span-6 flex items-center gap-2">
               <button
                 type="submit"
-                className="cursor-pointer rounded-[4px] bg-[var(--accent-gold)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-gold-ink)]"
+                className="luxury-btn-gold cursor-pointer rounded-[4px] bg-[var(--accent-gold)] px-4 py-1.5 text-xs font-semibold text-[var(--accent-gold-ink)]"
               >
-                Create Challenge
+                {vi ? "Tạo Tài Khoản Quỹ" : "Create Challenge"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
                 className="cursor-pointer rounded-[4px] border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-muted)]"
               >
-                Cancel
+                {vi ? "Hủy" : "Cancel"}
               </button>
             </div>
           </form>

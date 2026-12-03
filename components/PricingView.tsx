@@ -89,18 +89,24 @@ export default function PricingView() {
                   <span className="font-num text-3xl font-bold text-[var(--text-primary)]">
                     ${isFree ? "0" : fixed(displayPrice, 2)}
                   </span>
-                  <span className="text-xs text-[var(--text-muted)]">/ month</span>
+                  <span className="text-xs text-[var(--text-muted)]">{lang === "vi" ? "/ tháng" : "/ month"}</span>
                 </div>
                 {!isFree && cycle === "annual" ? (
                   <div className="font-num mt-1 text-xs text-[#089981]">
-                    Billed ${fixed(plan.annualTotal, 2)}/yr · Save {ANNUAL_DISCOUNT_PCT}%
+                    {lang === "vi"
+                      ? `Thanh toán $${fixed(plan.annualTotal, 2)}/năm · Tiết kiệm ${ANNUAL_DISCOUNT_PCT}%`
+                      : `Billed $${fixed(plan.annualTotal, 2)}/yr · Save ${ANNUAL_DISCOUNT_PCT}%`}
                   </div>
                 ) : !isFree ? (
                   <div className="font-num mt-1 text-xs text-[var(--text-muted)]">
-                    Or ${fixed(plan.annualMonthlyPrice, 2)}/mo (${fixed(plan.annualTotal, 2)}/yr) billed annually
+                    {lang === "vi"
+                      ? `Hoặc $${fixed(plan.annualMonthlyPrice, 2)}/tháng ($${fixed(plan.annualTotal, 2)}/năm) khi trả theo năm`
+                      : `Or $${fixed(plan.annualMonthlyPrice, 2)}/mo ($${fixed(plan.annualTotal, 2)}/yr) billed annually`}
                   </div>
                 ) : (
-                  <div className="mt-1 text-xs text-[var(--text-muted)]">Free forever · No login required</div>
+                  <div className="mt-1 text-xs text-[var(--text-muted)]">
+                    {lang === "vi" ? "Miễn phí mãi mãi · Không cần đăng nhập" : "Free forever · No login required"}
+                  </div>
                 )}
               </div>
 
@@ -148,18 +154,26 @@ export default function PricingView() {
         <div className="flex items-start gap-2.5 text-xs">
           <CreditCard size={16} className="mt-0.5 shrink-0 text-[var(--accent-gold)]" />
           <div>
-            <div className="font-semibold text-[var(--text-primary)]">International Cards, Apple Pay &amp; PayPal</div>
+            <div className="font-semibold text-[var(--text-primary)]">
+              {lang === "vi" ? "Thẻ Quốc Tế, Apple Pay & PayPal" : "International Cards, Apple Pay & PayPal"}
+            </div>
             <p className="mt-0.5 text-[var(--text-muted)]">
-              Processed globally via PayPal, Dodo Payments, or Paddle with direct settlement to Vietnam Techcombank.
+              {lang === "vi"
+                ? "Thanh toán toàn cầu qua PayPal, Polar, Creem hoặc Paddle bằng Visa, Mastercard và Apple Pay."
+                : "Processed globally via PayPal, Polar, Creem, or Paddle with Visa, Mastercard, and Apple Pay."}
             </p>
           </div>
         </div>
         <div className="flex items-start gap-2.5 text-xs">
           <QrCode size={16} className="mt-0.5 shrink-0 text-[#089981]" />
           <div>
-            <div className="font-semibold text-[var(--text-primary)]">Vietnam Local Bank Transfer (VietQR)</div>
+            <div className="font-semibold text-[var(--text-primary)]">
+              {lang === "vi" ? "Chuyển Khoản Ngân Hàng Việt Nam (VietQR)" : "Vietnam Local Bank Transfer (VietQR)"}
+            </div>
             <p className="mt-0.5 text-[var(--text-muted)]">
-              Scan dynamic VietQR directly to Techcombank (8386200920 — LA DUC ANH) with instant VND conversion.
+              {lang === "vi"
+                ? "Quét mã VietQR động trực tiếp tới Techcombank (8386200920 — LA DUC ANH), tự động quy đổi VND & kích hoạt."
+                : "Scan dynamic VietQR directly to Techcombank (8386200920 — LA DUC ANH) with instant VND conversion."}
             </p>
           </div>
         </div>

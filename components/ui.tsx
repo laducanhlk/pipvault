@@ -153,19 +153,21 @@ export function Stat({
   );
 }
 
-export type Preset = { label: string; balance: number; risk: number };
+export type Preset = { label: string; labelVi: string; balance: number; risk: number };
 
 export const PRESETS: Preset[] = [
-  { label: "$1,000 Account - 1% Risk", balance: 1000, risk: 1 },
-  { label: "$10,000 Prop Firm - 0.5% Risk", balance: 10000, risk: 0.5 },
-  { label: "$50,000 Funded - 1% Risk", balance: 50000, risk: 1 },
+  { label: "$1,000 Account - 1% Risk", labelVi: "TK $1,000 - Rủi ro 1%", balance: 1000, risk: 1 },
+  { label: "$10,000 Prop Firm - 0.5% Risk", labelVi: "Quỹ $10,000 - Rủi ro 0.5%", balance: 10000, risk: 0.5 },
+  { label: "$50,000 Funded - 1% Risk", labelVi: "Quỹ $50,000 - Rủi ro 1%", balance: 50000, risk: 1 },
 ];
 
 export function PresetBar({ onSelect }: { onSelect: (p: Preset) => void }) {
+  const { lang } = useLang();
+  const vi = lang === "vi";
   return (
     <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
       <span className="mr-1 flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-        <Zap size={12} className="text-[var(--accent-gold)]" /> Presets
+        <Zap size={12} className="text-[var(--accent-gold)]" /> {vi ? "Mẫu nhanh" : "Presets"}
       </span>
       {PRESETS.map((p) => (
         <button
@@ -174,7 +176,7 @@ export function PresetBar({ onSelect }: { onSelect: (p: Preset) => void }) {
           onClick={() => onSelect(p)}
           className="luxury-pill cursor-pointer rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs font-medium text-[var(--text-body)] hover:text-[var(--accent-gold)]"
         >
-          {p.label}
+          {vi ? p.labelVi : p.label}
         </button>
       ))}
     </div>

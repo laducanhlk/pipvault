@@ -67,7 +67,7 @@ export default function RiskRewardCalculator() {
         <div className="border-t border-[var(--border-subtle)] pt-3.5">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Multi-Target Scale-Out (40 / 30 / 30)
+              {vi ? "Chia Đa Mục Tiêu TP (40 / 30 / 30)" : "Multi-Target Scale-Out (40 / 30 / 30)"}
             </span>
             {!isPro && (
               <Link
@@ -91,7 +91,23 @@ export default function RiskRewardCalculator() {
             </div>
           ) : (
             <p className="text-xs text-[var(--text-muted)]">
-              Unlock weighted TP1 / TP2 / TP3 R:R planning with <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">Pro</Link>.
+              {vi ? (
+                <>
+                  Mở khóa tính R:R trung bình cho TP1 / TP2 / TP3 với gói{" "}
+                  <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                    Pro
+                  </Link>
+                  .
+                </>
+              ) : (
+                <>
+                  Unlock weighted TP1 / TP2 / TP3 R:R planning with{" "}
+                  <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                    Pro
+                  </Link>
+                  .
+                </>
+              )}
             </p>
           )}
         </div>
@@ -117,14 +133,16 @@ export default function RiskRewardCalculator() {
         {!valid ? (
           <div className="mt-4 flex items-start gap-2 rounded-[4px] border border-[#F23645] bg-[var(--bg-canvas)] p-3 text-xs text-[#F23645]">
             <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-            Enter positive prices with Stop Loss and Take Profit on opposite sides of the Entry Price.
+            {vi
+              ? "Nhập mức giá dương với Stop Loss và Take Profit nằm ở hai phía đối diện so với Giá Vào Lệnh."
+              : "Enter positive prices with Stop Loss and Take Profit on opposite sides of the Entry Price."}
           </div>
         ) : (
           <>
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                 <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Risk : Reward
+                  {vi ? "Tỷ Lệ Rủi Ro : Lợi Nhuận" : "Risk : Reward"}
                 </div>
                 <div
                   className={`font-num mt-1 text-3xl font-bold sm:text-4xl ${
@@ -136,7 +154,7 @@ export default function RiskRewardCalculator() {
               </div>
               <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
                 <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Breakeven Winrate
+                  {vi ? "Winrate Hòa Vốn" : "Breakeven Winrate"}
                 </div>
                 <div className="font-num mt-1 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
                   {fixed(breakeven * 100, 1)}%
@@ -147,8 +165,17 @@ export default function RiskRewardCalculator() {
 
             {isPro && (
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <Stat label="Weighted Scale-Out R:R" value={`1 : ${fixed(weightedRR)}`} tone="profit" hint="40% TP1 · 30% TP2 · 30% TP3" />
-                <Stat label="Blended Breakeven" value={`${fixed(weightedBreakeven * 100, 1)}%`} hint="across all 3 targets" />
+                <Stat
+                  label={vi ? "R:R Trung Bình (Chia TP)" : "Weighted Scale-Out R:R"}
+                  value={`1 : ${fixed(weightedRR)}`}
+                  tone="profit"
+                  hint="40% TP1 · 30% TP2 · 30% TP3"
+                />
+                <Stat
+                  label={vi ? "Winrate Hòa Vốn TB" : "Blended Breakeven"}
+                  value={`${fixed(weightedBreakeven * 100, 1)}%`}
+                  hint={vi ? "trên cả 3 mục tiêu TP" : "across all 3 targets"}
+                />
               </div>
             )}
 
@@ -158,30 +185,32 @@ export default function RiskRewardCalculator() {
                 <div className="bg-[#089981]" style={{ width: `${(1 - riskShare) * 100}%` }} />
               </div>
               <div className="mt-1.5 flex justify-between text-[11px] font-medium uppercase tracking-wider">
-                <span className="text-[#F23645]">Risk</span>
-                <span className="text-[#089981]">Reward</span>
+                <span className="text-[#F23645]">{vi ? "Rủi ro (SL)" : "Risk"}</span>
+                <span className="text-[#089981]">{vi ? "Lợi nhuận (TP)" : "Reward"}</span>
               </div>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <Stat
-                label="Risk Distance"
+                label={vi ? "Khoảng Cách SL" : "Risk Distance"}
                 value={fixed(riskDist, 5)}
                 tone="risk"
-                hint={`${fixed((riskDist / e) * 100)}% from entry`}
+                hint={`${fixed((riskDist / e) * 100)}% ${vi ? "từ Entry" : "from entry"}`}
               />
               <Stat
-                label="Reward Distance"
+                label={vi ? "Khoảng Cách TP" : "Reward Distance"}
                 value={fixed(rewardDist, 5)}
                 tone="profit"
-                hint={`${fixed((rewardDist / e) * 100)}% from entry`}
+                hint={`${fixed((rewardDist / e) * 100)}% ${vi ? "từ Entry" : "from entry"}`}
               />
             </div>
 
             {!goodRR && (
               <div className="mt-3 flex items-start gap-2 rounded-[4px] border border-[#F23645] bg-[var(--bg-canvas)] px-3 py-2.5 text-xs text-[#F23645]">
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                You need to win more than {fixed(breakeven * 100, 1)}% of trades just to break even at this ratio.
+                {vi
+                  ? `Bạn cần đạt tỷ lệ thắng trên ${fixed(breakeven * 100, 1)}% chỉ để hòa vốn ở mức R:R này.`
+                  : `You need to win more than ${fixed(breakeven * 100, 1)}% of trades just to break even at this ratio.`}
               </div>
             )}
           </>

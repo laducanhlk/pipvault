@@ -58,7 +58,8 @@ type LiveRates = {
 
 export default function PositionSizeCalculator() {
   const { user } = useAuth();
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const vi = lang === "vi";
   const isPro = user?.plan === "pro" || user?.plan === "premium";
   const isPremium = user?.plan === "premium";
 
@@ -247,20 +248,36 @@ export default function PositionSizeCalculator() {
 
           {isGold && (
             <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-              <span className="font-semibold text-[var(--text-primary)]">XAU/USD Contract Spec:</span> 1 Standard Lot =
-              100 oz · <span className="font-num text-[var(--text-primary)]">1 Pip = $0.10 move ($10/pip)</span> ·{" "}
-              <span className="font-num text-[var(--text-primary)]">1 Point = $0.01 move ($1/pt)</span>
+              <span className="font-semibold text-[var(--text-primary)]">
+                {vi ? "Quy chuẩn hợp đồng XAU/USD:" : "XAU/USD Contract Spec:"}
+              </span>{" "}
+              {vi ? "1 Lot Chuẩn = 100 oz · " : "1 Standard Lot = 100 oz · "}
+              <span className="font-num text-[var(--text-primary)]">
+                {vi ? "1 Pip = $0.10 ($10/pip)" : "1 Pip = $0.10 move ($10/pip)"}
+              </span>{" "}
+              ·{" "}
+              <span className="font-num text-[var(--text-primary)]">
+                {vi ? "1 Point = $0.01 ($1/point)" : "1 Point = $0.01 move ($1/pt)"}
+              </span>
             </div>
           )}
 
           {currency !== "USD" && (
             <div>
               <Label htmlFor="fx">
-                {currency === "VND" ? "Exchange Rate (1 USD = ? VND)" : `Exchange Rate (1 ${currency} = ? USD)`}
+                {currency === "VND"
+                  ? vi
+                    ? "Tỷ giá quy đổi (1 USD = ? VND)"
+                    : "Exchange Rate (1 USD = ? VND)"
+                  : vi
+                    ? `Tỷ giá quy đổi (1 ${currency} = ? USD)`
+                    : `Exchange Rate (1 ${currency} = ? USD)`}
               </Label>
               <NumberInput id="fx" value={fx} onChange={setFx} suffix={currency === "VND" ? "VND" : "USD"} />
               <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Pip values are quoted in USD. Click Live FX above to sync the live exchange rate.
+                {vi
+                  ? "Giá trị pip được niêm yết theo USD. Bấm nút Tỷ giá Live ở trên để đồng bộ tỷ giá thị trường."
+                  : "Pip values are quoted in USD. Click Live FX above to sync the live exchange rate."}
               </p>
             </div>
           )}
@@ -340,7 +357,9 @@ export default function PositionSizeCalculator() {
             <NumberInput id="sl" value={stopLoss} onChange={setStopLoss} suffix="pips" />
             <p className="mt-1.5 flex items-start gap-1.5 text-xs text-[var(--text-muted)]">
               <Info size={13} className="mt-0.5 shrink-0 text-[var(--text-muted)]" />
-              For XAUUSD, 1 Pip = $0.10 price move / 10 points ($10/pip per 100 oz standard lot)
+              {vi
+                ? "Với Vàng (XAU/USD): 1 Pip = biến động $0.10 / 10 points ($10/pip cho 1 lot chuẩn 100 oz)"
+                : "For XAUUSD, 1 Pip = $0.10 price move / 10 points ($10/pip per 100 oz standard lot)"}
             </p>
           </div>
 
@@ -348,8 +367,8 @@ export default function PositionSizeCalculator() {
           <div className="border-t border-[var(--border-subtle)] pt-4">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <ShieldAlert size={13} className="text-[var(--accent-green)]" /> Prop Firm Drawdown Guard &amp; Spread
-                Adjuster
+                <ShieldAlert size={13} className="text-[var(--accent-green)]" />{" "}
+                {vi ? "Bộ Đệm Spread & Hạn Mức Lỗ Ngày Quỹ Prop" : "Prop Firm Drawdown Guard & Spread Adjuster"}
               </span>
               {!isPremium && (
                 <Link
@@ -363,22 +382,41 @@ export default function PositionSizeCalculator() {
             {isPremium ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="spread">Broker Spread Buffer (Pips)</Label>
+                  <Label htmlFor="spread">{vi ? "Cộng Bù Spread Sàn (Pips)" : "Broker Spread Buffer (Pips)"}</Label>
                   <NumberInput id="spread" value={spreadPips} onChange={setSpreadPips} suffix="pips" />
                 </div>
                 <div>
-                  <Label htmlFor="daily-limit">Prop Firm Daily Loss Limit</Label>
+                  <Label htmlFor="daily-limit">{vi ? "Giới Hạn Lỗ Ngày Quỹ (%)" : "Prop Firm Daily Loss Limit"}</Label>
                   <NumberInput id="daily-limit" value={dailyLimitPct} onChange={setDailyLimitPct} suffix="%" />
                 </div>
               </div>
             ) : (
               <p className="text-xs text-[var(--text-muted)]">
-                Upgrade to <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">Premium</Link> to
-                factor broker spread directly into lot size, or open the free{" "}
-                <Link href="/prop-tracker" className="text-[var(--accent-gold)] hover:underline">
-                  Prop Firm Tracker
-                </Link>
-                .
+                {vi ? (
+                  <>
+                    Nâng cấp lên{" "}
+                    <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                      Premium
+                    </Link>{" "}
+                    để cộng trực tiếp spread sàn vào công thức tính lot, hoặc dùng{" "}
+                    <Link href="/prop-tracker" className="text-[var(--accent-gold)] hover:underline">
+                      Theo Dõi Quỹ Prop Firm
+                    </Link>{" "}
+                    miễn phí.
+                  </>
+                ) : (
+                  <>
+                    Upgrade to{" "}
+                    <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                      Premium
+                    </Link>{" "}
+                    to factor broker spread directly into lot size, or open the free{" "}
+                    <Link href="/prop-tracker" className="text-[var(--accent-gold)] hover:underline">
+                      Prop Firm Tracker
+                    </Link>
+                    .
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -388,7 +426,9 @@ export default function PositionSizeCalculator() {
       <div className="min-w-0 lg:col-span-2">
         <Card className="lg:sticky lg:top-18">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Position Size</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              {vi ? "Khối Lượng Vào Lệnh" : "Position Size"}
+            </h2>
             <div className="flex items-center gap-1.5">
               {isPro ? (
                 <button
@@ -396,14 +436,14 @@ export default function PositionSizeCalculator() {
                   onClick={saveCurrentProfile}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
                 >
-                  <Bookmark size={11} /> Save
+                  <Bookmark size={11} /> {vi ? "Lưu mẫu" : "Save"}
                 </button>
               ) : (
                 <Link
                   href="/pricing"
                   className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
                 >
-                  <Lock size={10} /> Pro: Save
+                  <Lock size={10} /> {vi ? "Pro: Lưu mẫu" : "Pro: Save"}
                 </Link>
               )}
               <span className="font-num rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 text-xs text-[var(--text-body)]">
@@ -420,16 +460,25 @@ export default function PositionSizeCalculator() {
               {fixed(lots)}
             </div>
             <div className="font-num mt-1 text-xs text-[var(--text-muted)]">
-              Exact: {fixed(lots, 4)} lots {isGold ? `(${fixed(lots * 100, 1)} oz)` : ""}
-              {isPremium && spread > 0 ? ` · eff. SL ${fixed(sl, 1)}p` : ""}
+              {vi ? "Chính xác:" : "Exact:"} {fixed(lots, 4)} lots {isGold ? `(${fixed(lots * 100, 1)} oz)` : ""}
+              {isPremium && spread > 0 ? ` · SL ${fixed(sl, 1)}p` : ""}
             </div>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <Stat label={t("mini_lots")} value={fixed(lots * 10)} hint="0.1 lot each" />
-            <Stat label={t("micro_lots")} value={fixed(lots * 100, 1)} hint="0.01 lot each" />
-            <Stat label={t("risk_amount")} value={money(riskAmount, sym)} tone="risk" hint={`${fixed(riskPct)}% of balance`} />
-            <Stat label={t("pip_value")} value={money(lots * pipValueAcct, sym)} hint="per pip at this size" />
+            <Stat label={t("mini_lots")} value={fixed(lots * 10)} hint={vi ? "0.1 lot / mini" : "0.1 lot each"} />
+            <Stat label={t("micro_lots")} value={fixed(lots * 100, 1)} hint={vi ? "0.01 lot / micro" : "0.01 lot each"} />
+            <Stat
+              label={t("risk_amount")}
+              value={money(riskAmount, sym)}
+              tone="risk"
+              hint={vi ? `${fixed(riskPct)}% số dư` : `${fixed(riskPct)}% of balance`}
+            />
+            <Stat
+              label={t("pip_value")}
+              value={money(lots * pipValueAcct, sym)}
+              hint={vi ? "mỗi pip ở khối lượng này" : "per pip at this size"}
+            />
           </div>
 
           {/* 1-Click Log Trade to Journal */}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, CreditCard, ExternalLink, Lock, QrCode, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, CreditCard, ExternalLink, Lock, QrCode, RefreshCw, X } from "lucide-react";
 import { useAuth, type BillingCycle, type PlanTier } from "@/components/AuthProvider";
 import { useLang } from "@/components/LanguageProvider";
 import {
@@ -29,16 +29,51 @@ export function CheckoutContent({
   cycle: BillingCycle;
   onClose?: () => void;
 }) {
-  const { user } = useAuth();
+  const { user, refreshPlan } = useAuth();
   const { lang } = useLang();
   const vi = lang === "vi";
   const [rail, setRail] = useState<Rail>("paypal");
   const [emailInput, setEmailInput] = useState(user?.email || "");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkMsg, setCheckMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (user?.email) setEmailInput(user.email);
   }, [user?.email]);
+
+  const isUnlocked =
+    (planId === "pro" && (user?.plan === "pro" || user?.plan === "premium")) ||
+    (planId === "premium" && user?.plan === "premium");
+
+  // Auto-poll /api/user/plan every 6s while user is on VietQR tab so payment unlocks live without reload
+  useEffect(() => {
+    if (!user?.email || isUnlocked || rail !== "vietqr") return;
+    const id = setInterval(() => {
+      void refreshPlan();
+    }, 6000);
+    return () => clearInterval(id);
+  }, [user?.email, isUnlocked, rail, refreshPlan]);
+
+  const handleCheckActivation = async () => {
+    setChecking(true);
+    setCheckMsg(null);
+    try {
+      const next = await refreshPlan();
+      const ok =
+        (planId === "pro" && (next === "pro" || next === "premium")) ||
+        (planId === "premium" && next === "premium");
+      if (!ok) {
+        setCheckMsg(
+          vi
+            ? "Hệ thống chưa ghi nhận giao dịch mới. Nếu bạn vừa chuyển khoản, vui lòng đợi 10–30 giây rồi bấm kiểm tra lại."
+            : "Payment not yet confirmed. If you just transferred, wait 10–30 seconds and check again.",
+        );
+      }
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const plan = getPlan(planId);
   const amountUsd = getCheckoutAmountUSD(planId, cycle);
@@ -209,12 +244,14 @@ export function CheckoutContent({
       ) : rail === "international" ? (
         <div className="space-y-3 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 text-xs">
           <div className="font-semibold text-[var(--text-primary)]">
-            Global Checkout (Visa, Mastercard, Apple Pay &amp; PayPal)
+            {vi
+              ? "Thanh Toán Thẻ Quốc Tế (Visa, Mastercard, Apple Pay)"
+              : "Global Checkout (Visa, Mastercard, Apple Pay)"}
           </div>
           <p className="leading-relaxed text-[var(--text-muted)]">
-            Pay securely in USD/EUR/GBP via PayPal, Dodo Payments, or Paddle. International payouts settle directly to
-            Techcombank Vietnam (SWIFT{" "}
-            <span className="font-num text-[var(--text-primary)]">{BANK_DETAILS.swiftCode}</span>).
+            {vi
+              ? "Thanh toán an toàn bằng USD/EUR/GBP qua Polar, Creem hoặc Paddle bằng thẻ Visa, Mastercard và Apple Pay."
+              : "Pay securely in USD/EUR/GBP via Polar, Creem, or Paddle with Visa, Mastercard, and Apple Pay."}
           </p>
 
           {internationalUrl ? (
@@ -222,26 +259,34 @@ export function CheckoutContent({
               href={internationalUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--accent-gold)] py-2.5 text-xs font-semibold text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
+              className="luxury-btn-gold inline-flex w-full items-center justify-center gap-2 rounded-[4px] bg-[var(--accent-gold)] py-2.5 text-xs font-semibold text-[var(--accent-gold-ink)] hover:bg-[var(--accent-gold-hover)]"
             >
-              Pay ${fixed(amountUsd, 2)} USD Securely <ExternalLink size={13} />
+              {vi ? `Thanh toán $${fixed(amountUsd, 2)} USD ngay` : `Pay $${fixed(amountUsd, 2)} USD Securely`}{" "}
+              <ExternalLink size={13} />
             </a>
           ) : (
             <div className="space-y-2">
               <div className="rounded-[4px] border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                Checkout URL not yet configured. Set{" "}
-                <code className="font-mono text-[var(--text-primary)]">
-                  NEXT_PUBLIC_CHECKOUT_{planId.toUpperCase()}_URL
-                </code>{" "}
-                in <code className="font-mono">.env.local</code> (supports PayPal, Dodo Payments, or Paddle links).
+                {vi
+                  ? "Cổng thẻ quốc tế trực tiếp đang được bảo trì. Bạn có thể thanh toán ngay bằng thẻ Visa/Mastercard qua tab PayPal hoặc chuyển khoản VietQR."
+                  : "Direct card checkout is being provisioned. You can pay immediately with Visa/Mastercard via PayPal or Vietnam VietQR."}
               </div>
-              <button
-                type="button"
-                onClick={() => setRail("vietqr")}
-                className="w-full cursor-pointer rounded-[4px] border border-[var(--accent-gold)] py-2 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)]"
-              >
-                Or Pay via Vietnam VietQR (Techcombank)
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRail("paypal")}
+                  className="luxury-pill w-full cursor-pointer rounded-[4px] border border-[var(--accent-gold)] py-2 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)] hover:text-[var(--accent-gold-ink)]"
+                >
+                  {vi ? "Dùng PayPal / Thẻ" : "Use PayPal / Card"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRail("vietqr")}
+                  className="luxury-pill w-full cursor-pointer rounded-[4px] border border-[var(--border-subtle)] py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                >
+                  {vi ? "Dùng VietQR (VN)" : "Use VietQR (VN)"}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -249,7 +294,9 @@ export function CheckoutContent({
         <div className="space-y-3 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 text-xs">
           <div>
             <label htmlFor="vietqr-email" className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Your Account Email (included in transfer memo for auto-activation)
+              {vi
+                ? "Email tài khoản PipVault của bạn (tự động gắn vào nội dung CK để kích hoạt)"
+                : "Your Account Email (included in transfer memo for auto-activation)"}
             </label>
             <input
               id="vietqr-email"
@@ -257,7 +304,7 @@ export function CheckoutContent({
               placeholder="trader@example.com"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
-              className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent-gold)]"
+              className="luxury-input w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none"
             />
           </div>
 
@@ -269,16 +316,23 @@ export function CheckoutContent({
                 alt={`VietQR Techcombank ${BANK_DETAILS.accountNumber}`}
                 className="h-44 w-44 object-contain"
               />
-              <span className="mt-1 text-[10px] font-medium text-[#131722]">Techcombank · VietQR Instant</span>
+              <span className="mt-1 text-[10px] font-medium text-[#131722]">
+                {vi ? "Techcombank · VietQR Chuyển Nhanh 24/7" : "Techcombank · VietQR Instant"}
+              </span>
             </div>
 
             <div className="space-y-1.5">
               {[
-                { k: "bank", label: "Bank", val: "Techcombank (TCB)" },
-                { k: "acc", label: "Account Number", val: BANK_DETAILS.accountNumber },
-                { k: "holder", label: "Account Holder", val: BANK_DETAILS.accountHolder },
-                { k: "vnd", label: "Amount (VND)", val: `${amountVnd.toLocaleString("en-US")} VND`, raw: String(amountVnd) },
-                { k: "memo", label: "Transfer Memo", val: memo },
+                { k: "bank", label: vi ? "Ngân hàng" : "Bank", val: "Techcombank (TCB)" },
+                { k: "acc", label: vi ? "Số tài khoản" : "Account Number", val: BANK_DETAILS.accountNumber },
+                { k: "holder", label: vi ? "Chủ tài khoản" : "Account Holder", val: BANK_DETAILS.accountHolder },
+                {
+                  k: "vnd",
+                  label: vi ? "Số tiền (VND)" : "Amount (VND)",
+                  val: `${amountVnd.toLocaleString("en-US")} VND`,
+                  raw: String(amountVnd),
+                },
+                { k: "memo", label: vi ? "Nội dung chuyển khoản" : "Transfer Memo", val: memo },
               ].map((row) => (
                 <div
                   key={row.k}
@@ -304,8 +358,11 @@ export function CheckoutContent({
           </div>
 
           <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-            Rate: 1 USD ≈ {USD_TO_VND.toLocaleString("en-US")} VND. Ready for automatic verification via SePay/Casso
-            webhook (<code className="font-mono">/api/webhooks/sepay</code>). Need manual activation? Email{" "}
+            {vi ? "Tỷ giá tham khảo: 1 USD ≈ " : "Rate: 1 USD ≈ "}
+            {USD_TO_VND.toLocaleString("en-US")} VND.{" "}
+            {vi
+              ? "Hệ thống tự động kiểm tra và nâng cấp tài khoản ngay sau khi nhận được tiền. Cần hỗ trợ? Liên hệ "
+              : "Your account upgrades automatically once payment is confirmed. Need help? Email "}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[var(--accent-gold)] hover:underline">
               {SUPPORT_EMAIL}
             </a>
@@ -314,9 +371,43 @@ export function CheckoutContent({
         </div>
       )}
 
+      {isUnlocked ? (
+        <div className="flex items-center gap-2 rounded-[4px] border border-[var(--accent-green)] bg-[var(--bg-canvas)] p-3 text-xs text-[var(--accent-green)]">
+          <CheckCircle2 size={15} className="shrink-0" />
+          <span>
+            {vi
+              ? `Gói PipVault ${plan.name} đã được kích hoạt thành công! Mọi tính năng tương ứng đã tự động mở khóa.`
+              : `PipVault ${plan.name} is now active! All features have been unlocked automatically.`}
+          </span>
+        </div>
+      ) : user ? (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={handleCheckActivation}
+            disabled={checking}
+            className="luxury-pill flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] disabled:opacity-50"
+          >
+            <RefreshCw size={12} className={checking ? "animate-spin" : ""} />
+            {checking
+              ? vi
+                ? "Đang kiểm tra trạng thái gói..."
+                : "Checking payment status..."
+              : vi
+                ? "Tôi đã thanh toán — Kiểm tra kích hoạt ngay"
+                : "I've Paid — Check Activation Now"}
+          </button>
+          {checkMsg && <p className="text-center text-[11px] text-[var(--text-muted)]">{checkMsg}</p>}
+        </div>
+      ) : null}
+
       <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
         <Lock size={11} />
-        <span>Core calculators remain 100% free forever — no login or card required.</span>
+        <span>
+          {vi
+            ? "Các công cụ tính toán cốt lõi miễn phí mãi mãi — không cần đăng nhập hay thẻ."
+            : "Core calculators remain 100% free forever — no login or card required."}
+        </span>
       </div>
     </div>
   );

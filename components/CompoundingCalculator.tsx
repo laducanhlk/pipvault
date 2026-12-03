@@ -245,7 +245,9 @@ export default function CompoundingCalculator() {
       <Card>
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Drawdown Stress Test (At {fixed(Math.abs(num(gain)), 2)}% Risk/Loss per Period)
+            {vi
+              ? `Mô Phỏng Sức Chịu Đựng Chuỗi Thua (Mức lỗ ${fixed(Math.abs(num(gain)), 2)}% / kỳ)`
+              : `Drawdown Stress Test (At ${fixed(Math.abs(num(gain)), 2)}% Risk/Loss per Period)`}
           </h2>
           {!isPremium && (
             <Link
@@ -258,14 +260,42 @@ export default function CompoundingCalculator() {
         </div>
         {isPremium ? (
           <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-            <Stat label="Losses to −5% DD" value={`${streak5}`} hint="consecutive losing periods" />
-            <Stat label="Losses to −10% DD" value={`${streak10}`} hint="prop firm max DD breach" />
-            <Stat label="10-Loss Drawdown" value={`-${fixed(after10Losses, 2)}%`} tone="risk" hint="compounded loss impact" />
+            <Stat
+              label={vi ? "Số lệnh chạm −5% DD" : "Losses to −5% DD"}
+              value={`${streak5}`}
+              hint={vi ? "kỳ thua liên tiếp" : "consecutive losing periods"}
+            />
+            <Stat
+              label={vi ? "Số lệnh chạm −10% DD" : "Losses to −10% DD"}
+              value={`${streak10}`}
+              hint={vi ? "chạm giới hạn quỹ Prop" : "prop firm max DD breach"}
+            />
+            <Stat
+              label={vi ? "Drawdown sau 10 lệnh thua" : "10-Loss Drawdown"}
+              value={`-${fixed(after10Losses, 2)}%`}
+              tone="risk"
+              hint={vi ? "tác động lỗ kép" : "compounded loss impact"}
+            />
           </div>
         ) : (
           <p className="mt-3 text-xs text-[var(--text-muted)]">
-            Upgrade to <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">Premium</Link> to simulate
-            losing-streak drawdown thresholds alongside your compounding curve.
+            {vi ? (
+              <>
+                Nâng cấp lên{" "}
+                <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                  Premium
+                </Link>{" "}
+                để mô phỏng ngưỡng chịu đựng chuỗi thua liên tiếp song song với đường tăng trưởng lãi kép.
+              </>
+            ) : (
+              <>
+                Upgrade to{" "}
+                <Link href="/pricing" className="text-[var(--accent-gold)] hover:underline">
+                  Premium
+                </Link>{" "}
+                to simulate losing-streak drawdown thresholds alongside your compounding curve.
+              </>
+            )}
           </p>
         )}
       </Card>
@@ -278,8 +308,9 @@ export default function CompoundingCalculator() {
             className="flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <span>
-              Breakdown Table ({rows.length} {label.toLowerCase()}
-              {rows.length === 1 ? "" : "s"})
+              {vi
+                ? `Bảng Chi Tiết Từng Kỳ (${rows.length} kỳ)`
+                : `Breakdown Table (${rows.length} ${label.toLowerCase()}${rows.length === 1 ? "" : "s"})`}
             </span>
             {showTable ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
@@ -291,14 +322,14 @@ export default function CompoundingCalculator() {
               disabled={rows.length === 0}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] disabled:opacity-40"
             >
-              <Download size={12} /> Export CSV
+              <Download size={12} /> {vi ? "Xuất CSV" : "Export CSV"}
             </button>
           ) : (
             <Link
               href="/pricing"
               className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
             >
-              <Lock size={11} /> Pro: CSV Export
+              <Lock size={11} /> {vi ? "Pro: Xuất CSV" : "Pro: CSV Export"}
             </Link>
           )}
         </div>
