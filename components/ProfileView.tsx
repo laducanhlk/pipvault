@@ -175,7 +175,7 @@ export default function ProfileView() {
                 <input
                   id="prof-broker"
                   type="text"
-                  placeholder={vi ? "VD: FTMO, IC Markets, Exness" : "e.g., FTMO, IC Markets, Exness"}
+                  placeholder={vi ? "VD: Ghi chú nền tảng / tài khoản giao dịch" : "e.g., Your trading platform or desk note"}
                   value={profile.broker}
                   onChange={(e) => setProfile((p) => ({ ...p, broker: e.target.value }))}
                   className={field}

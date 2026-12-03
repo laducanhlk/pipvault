@@ -46,12 +46,30 @@ export default function PrivacyPolicyPage() {
               </a>
               .
             </p>
-            <h2>3. Quyền Của Bạn Theo GDPR &amp; CCPA</h2>
+            <h2>3. Dữ Liệu Tài Khoản &amp; Hạ Tầng Đám Mây</h2>
             <p>
-              Bạn có quyền yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân (như email đăng nhập hoặc lịch sử Nhật
-              Ký Cloud) bất kỳ lúc nào bằng cách gửi email tới{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> với tiêu đề &ldquo;Privacy Request&rdquo;. Xem
-              thêm <Link href="/cookie-policy">Chính Sách Cookie</Link>.
+              Nếu bạn chủ động đăng nhập bằng Google OAuth, chúng tôi chỉ tiếp nhận tên hiển thị, địa chỉ email và ảnh
+              đại diện cơ bản để nhận diện tài khoản và trạng thái gói thành viên. Khi bạn sử dụng tính năng đồng bộ đám
+              mây (gói Pro/Premium), dữ liệu Nhật Ký Giao Dịch được lưu trữ an toàn trên hạ tầng đám mây quốc tế
+              (Vercel &amp; Supabase) có mã hóa kết nối TLS và cơ chế bảo vệ quyền truy cập theo từng tài khoản.
+            </p>
+            <h2>4. Quyền Của Bạn Theo Nghị Định 13/2023/NĐ-CP (Việt Nam), GDPR &amp; CCPA</h2>
+            <p>
+              Tuân thủ Nghị định 13/2023/NĐ-CP về Bảo vệ dữ liệu cá nhân tại Việt Nam cũng như GDPR/CCPA quốc tế, việc
+              thu thập dữ liệu tài khoản và cookie không thiết yếu chỉ diễn ra khi có sự đồng ý của bạn. Bạn có toàn
+              quyền:
+            </p>
+            <ul>
+              <li>Yêu cầu xem, trích xuất hoặc chỉnh sửa dữ liệu cá nhân gắn với email của mình.</li>
+              <li>Rút lại sự đồng ý cookie bất cứ lúc nào ngay trên trình duyệt.</li>
+              <li>
+                <strong>Yêu cầu xóa vĩnh viễn tài khoản và toàn bộ dữ liệu Nhật Ký Cloud trong vòng 72 giờ</strong> bằng
+                cách gửi email tới <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> với tiêu đề{" "}
+                <em>&ldquo;Yêu cầu xóa dữ liệu / Data Deletion Request&rdquo;</em>.
+              </li>
+            </ul>
+            <p>
+              Xem thêm <Link href="/cookie-policy">Chính Sách Cookie</Link>.
             </p>
           </>
         }
@@ -204,7 +222,17 @@ export default function PrivacyPolicyPage() {
         verify your identity.
       </p>
 
-      <h2>11. Data Retention</h2>
+      <h2>11. Vietnam Personal Data Protection (Decree 13/2023/ND-CP) &amp; 72-Hour Deletion</h2>
+      <p>
+        For users in Vietnam, we handle personal data in accordance with Decree 13/2023/ND-CP on Personal Data
+        Protection. Optional account sign-in (Google OAuth) and cloud journal sync (hosted on Vercel and Supabase with
+        TLS encryption and per-user access controls) are processed only upon your explicit action and consent. You may
+        request full permanent deletion of your account record and any cloud-synced journal entries at any time by
+        emailing <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the subject &ldquo;Data Deletion
+        Request&rdquo;; verified requests are fulfilled within <strong>72 hours</strong>.
+      </p>
+
+      <h2>12. Data Retention</h2>
       <p>
         Analytics data is retained in aggregated form for up to 14 months. Email correspondence is retained only for as
         long as needed to resolve your enquiry. Cookie lifetimes vary; you can delete cookies at any time through your

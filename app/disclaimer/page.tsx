@@ -29,10 +29,13 @@ export default function DisclaimerPage() {
               <strong>educational and informational purposes only</strong>. Nothing on this website constitutes
               financial, investment, trading, tax or legal advice.
             </Callout>
-            <h2>1. No Financial Advice</h2>
+            <h2>1. No Financial Advice &amp; Non-Brokerage Notice</h2>
             <p>
-              PipVault is not a broker or registered financial adviser. All instrument examples (EUR/USD, XAU/USD,
-              BTC/USD) and prop firm scenarios are illustrative only.
+              PipVault is an independent software utility providing purely mathematical calculation tools and general
+              educational briefings. PipVault is <strong>not</strong> a forex broker, trading exchange, introducing
+              broker (IB), fund manager, or licensed financial adviser. We do <strong>not</strong> accept trading
+              deposits, execute orders, provide buy/sell signals, manage accounts, or solicit foreign exchange trading.
+              All instrument examples (EUR/USD, XAU/USD, BTC/USD) and evaluation scenarios are illustrative only.
             </p>
             <h2>2. High Risk Warning</h2>
             <p>
@@ -55,10 +58,14 @@ export default function DisclaimerPage() {
               <strong>mục đích giáo dục và tham khảo thông tin</strong>. Không có bất kỳ nội dung nào trên website này
               là lời khuyên đầu tư, tư vấn tài chính, tín hiệu giao dịch hay khuyến nghị mua/bán.
             </Callout>
-            <h2>1. Không Tư Vấn Tài Chính</h2>
+            <h2>1. Không Tư Vấn Tài Chính &amp; Không Môi Giới Ngoại Hối</h2>
             <p>
-              PipVault không phải là sàn giao dịch hay tổ chức tư vấn đầu tư được cấp phép. Mọi ví dụ về EUR/USD,
-              XAU/USD, BTC/USD hay quỹ Prop Firm chỉ mang tính minh họa toán học.
+              PipVault là phần mềm tiện ích độc lập chỉ cung cấp công cụ tính toán toán học và tài liệu giáo dục quản lý
+              rủi ro. PipVault <strong>không phải</strong> sàn giao dịch, <strong>không phải</strong> đơn vị môi giới
+              ngoại hối (IB), không nhận tiền nạp hay ủy thác đầu tư, không cung cấp tín hiệu mua/bán, không tư vấn đầu
+              tư tài chính và không lôi kéo tham gia giao dịch ngoại hối trái quy định pháp luật Việt Nam. Mọi ví dụ về
+              EUR/USD, XAU/USD, BTC/USD hay bài toán quản lý vốn chỉ mang tính minh họa học thuật. Người dùng tự chịu
+              trách nhiệm tuân thủ đầy đủ quy định pháp luật tại quốc gia cư trú.
             </p>
             <h2>2. Cảnh Báo Rủi Ro Cao</h2>
             <p>
