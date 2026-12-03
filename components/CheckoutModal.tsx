@@ -129,12 +129,12 @@ export function CheckoutContent({
         )}
       </div>
 
-      {/* 3-Rail Payment Switcher: PayPal, Global Card, Vietnam VietQR */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* Payment Switcher: 2 live rails (PayPal / Visa & VietQR), expands to 3 only if external card URL is set */}
+      <div className={`grid gap-2 ${internationalUrl ? "grid-cols-3" : "grid-cols-2"}`}>
         <button
           type="button"
           onClick={() => setRail("paypal")}
-          className={`cursor-pointer rounded-[4px] border p-2.5 text-left ${
+          className={`luxury-pill cursor-pointer rounded-[4px] border p-2.5 text-left ${
             rail === "paypal"
               ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)]"
               : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
@@ -143,30 +143,34 @@ export function CheckoutContent({
           <span className={`font-serif text-sm font-bold italic ${rail === "paypal" ? "text-[var(--accent-gold)]" : "text-[var(--text-muted)]"}`}>
             PayPal
           </span>
-          <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">PayPal</div>
-          <div className="text-[10px] text-[var(--text-muted)]">{vi ? "Quốc tế / Thẻ" : "Global / Card"}</div>
+          <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
+            {vi ? "PayPal / Thẻ Quốc Tế" : "PayPal / Global Card"}
+          </div>
+          <div className="text-[10px] text-[var(--text-muted)]">PayPal · Visa · Mastercard</div>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setRail("international")}
-          className={`cursor-pointer rounded-[4px] border p-2.5 text-left ${
-            rail === "international"
-              ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)]"
-              : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
-          }`}
-        >
-          <CreditCard size={15} className={rail === "international" ? "text-[var(--accent-gold)]" : "text-[var(--text-muted)]"} />
-          <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
-            {vi ? "Thẻ Quốc Tế" : "Global Card"}
-          </div>
-          <div className="text-[10px] text-[var(--text-muted)]">Visa, MC, Apple Pay</div>
-        </button>
+        {internationalUrl && (
+          <button
+            type="button"
+            onClick={() => setRail("international")}
+            className={`luxury-pill cursor-pointer rounded-[4px] border p-2.5 text-left ${
+              rail === "international"
+                ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
+            }`}
+          >
+            <CreditCard size={15} className={rail === "international" ? "text-[var(--accent-gold)]" : "text-[var(--text-muted)]"} />
+            <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
+              {vi ? "Thẻ Quốc Tế" : "Global Card"}
+            </div>
+            <div className="text-[10px] text-[var(--text-muted)]">Visa, MC, Apple Pay</div>
+          </button>
+        )}
 
         <button
           type="button"
           onClick={() => setRail("vietqr")}
-          className={`cursor-pointer rounded-[4px] border p-2.5 text-left ${
+          className={`luxury-pill cursor-pointer rounded-[4px] border p-2.5 text-left ${
             rail === "vietqr"
               ? "border-[var(--accent-gold)] bg-[var(--bg-elevated)]"
               : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
@@ -174,9 +178,9 @@ export function CheckoutContent({
         >
           <QrCode size={15} className={rail === "vietqr" ? "text-[var(--accent-gold)]" : "text-[var(--text-muted)]"} />
           <div className="mt-1 text-xs font-semibold text-[var(--text-primary)]">
-            {vi ? "VietQR (VN)" : "VietQR (VN)"}
+            {vi ? "VietQR (Việt Nam)" : "VietQR (Vietnam)"}
           </div>
-          <div className="text-[10px] text-[var(--text-muted)]">Techcombank</div>
+          <div className="text-[10px] text-[var(--text-muted)]">Techcombank · 24/7</div>
         </button>
       </div>
 

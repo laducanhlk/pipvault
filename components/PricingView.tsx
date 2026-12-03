@@ -155,12 +155,12 @@ export default function PricingView() {
           <CreditCard size={16} className="mt-0.5 shrink-0 text-[var(--accent-gold)]" />
           <div>
             <div className="font-semibold text-[var(--text-primary)]">
-              {lang === "vi" ? "Thẻ Quốc Tế, Apple Pay & PayPal" : "International Cards, Apple Pay & PayPal"}
+              {lang === "vi" ? "PayPal & Thẻ Quốc Tế (Visa / Mastercard)" : "PayPal & International Cards (Visa / Mastercard)"}
             </div>
             <p className="mt-0.5 text-[var(--text-muted)]">
               {lang === "vi"
-                ? "Thanh toán toàn cầu qua PayPal, Polar, Creem hoặc Paddle bằng Visa, Mastercard và Apple Pay."
-                : "Processed globally via PayPal, Polar, Creem, or Paddle with Visa, Mastercard, and Apple Pay."}
+                ? "Thanh toán toàn cầu bằng USD qua PayPal hoặc thẻ ghi nợ/tín dụng quốc tế Visa, Mastercard."
+                : "Pay globally in USD via PayPal balance or international Visa and Mastercard debit/credit cards."}
             </p>
           </div>
         </div>

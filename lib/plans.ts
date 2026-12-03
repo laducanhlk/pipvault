@@ -141,7 +141,7 @@ export const getPayPalCheckoutUrl = (planId: PlanTier, cycle: BillingCycle): str
       process.env.NEXT_PUBLIC_PAYPAL_PREMIUM_URL;
     if (direct) return direct;
   }
-  const me = process.env.NEXT_PUBLIC_PAYPAL_ME_USERNAME?.trim().replace(/^@/, "");
+  const me = (process.env.NEXT_PUBLIC_PAYPAL_ME_USERNAME || "laducanh2009").trim().replace(/^@/, "");
   if (me) {
     const usd = getCheckoutAmountUSD(planId, cycle);
     return `https://www.paypal.com/paypalme/${encodeURIComponent(me)}/${usd.toFixed(2)}USD`;
