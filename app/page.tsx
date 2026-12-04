@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import PositionSizeCalculator from "@/components/PositionSizeCalculator";
+import PopularPairLinks from "@/components/PopularPairLinks";
 import PositionSizeGuide, { positionSizeFaq, positionSizeFaqVi } from "@/content/PositionSizeGuide";
 import AdSlot from "@/components/AdSlot";
 import Faq from "@/components/Faq";
@@ -22,6 +23,7 @@ export default function Home() {
         subtitleVi="Tính chính xác khối lượng lệnh theo mức rủi ro của bạn. Cập nhật tức thì — 100% tính toán ngay trên trình duyệt."
       />
       <PositionSizeCalculator />
+      <PopularPairLinks />
       <AdSlot slot="1000000001" />
       <div className="mx-auto max-w-3xl">
         <PositionSizeGuide />

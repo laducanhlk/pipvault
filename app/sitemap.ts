@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ARTICLES } from "@/content/articles";
+import { PAIR_CALCULATORS } from "@/content/calculators";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -23,6 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticRoutes.map((route) => ({
       url: `${SITE_URL}${route}`,
+      lastModified: now,
+    })),
+    ...PAIR_CALCULATORS.map((p) => ({
+      url: `${SITE_URL}/calculators/${p.slug}`,
       lastModified: now,
     })),
     ...ARTICLES.map((a) => ({

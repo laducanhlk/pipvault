@@ -25,10 +25,13 @@ const INSTRUMENTS = [
   { id: "GBPUSD", label: "GBP/USD", pipValue: 10 },
   { id: "AUDUSD", label: "AUD/USD", pipValue: 10 },
   { id: "NZDUSD", label: "NZD/USD", pipValue: 10 },
+  { id: "USDCAD", label: "USD/CAD", pipValue: 7.3, custom: true },
   { id: "XAUUSD", label: "XAU/USD - Gold (100 oz/lot)", pipValue: 10 },
   { id: "USDJPY", label: "USD/JPY", pipValue: 6.8, custom: true },
   { id: "GBPJPY", label: "GBP/JPY", pipValue: 6.8, custom: true },
   { id: "BTCUSD", label: "BTC/USD", pipValue: 1 },
+  { id: "NAS100", label: "NAS100 - US Tech 100 ($1/pt)", pipValue: 1 },
+  { id: "US30", label: "US30 - Dow Jones ($1/pt)", pipValue: 1 },
 ] as const;
 
 const DEFAULT_FX: Record<Currency, string> = { USD: "1", EUR: "1.08", GBP: "1.27", VND: "25400" };
@@ -56,7 +59,13 @@ type LiveRates = {
   live: boolean;
 };
 
-export default function PositionSizeCalculator() {
+export default function PositionSizeCalculator({
+  defaultInstrument = "EURUSD",
+  defaultStopLoss = "20",
+}: {
+  defaultInstrument?: string;
+  defaultStopLoss?: string;
+} = {}) {
   const { user } = useAuth();
   const { lang, t } = useLang();
   const vi = lang === "vi";
@@ -67,9 +76,9 @@ export default function PositionSizeCalculator() {
   const [fx, setFx] = useState(DEFAULT_FX.USD);
   const [balance, setBalance] = useState("10000");
   const [risk, setRisk] = useState("1");
-  const [stopLoss, setStopLoss] = useState("20");
-  const [instrumentId, setInstrumentId] = useState<string>("EURUSD");
-  const [customPip, setCustomPip] = useState("6.80");
+  const [stopLoss, setStopLoss] = useState(defaultStopLoss);
+  const [instrumentId, setInstrumentId] = useState<string>(defaultInstrument);
+  const [customPip, setCustomPip] = useState(defaultInstrument === "USDCAD" ? "7.30" : "6.80");
 
   // Live FX rates
   const [rates, setRates] = useState<LiveRates | null>(null);
